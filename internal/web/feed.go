@@ -60,13 +60,13 @@ func nights(cs []store.Change) []night {
 	return ns
 }
 
-// pageNights groups cs, which was fetched with one row beyond max, into nights;
+// pageNights groups cs, which was fetched with one row beyond limit, into nights;
 // when that row came back from the same night as the oldest shown, that night
 // is partial.
-func pageNights(cs []store.Change, max int) (ns []night, truncated bool) {
+func pageNights(cs []store.Change, limit int) (ns []night, truncated bool) {
 	var extra store.Change
-	if truncated = len(cs) > max; truncated {
-		extra, cs = cs[max], cs[:max]
+	if truncated = len(cs) > limit; truncated {
+		extra, cs = cs[limit], cs[:limit]
 	}
 	ns = nights(cs)
 	if truncated && len(ns) > 0 {
@@ -187,7 +187,8 @@ func (s *server) atom(ctx context.Context, w http.ResponseWriter, r *http.Reques
 	}
 	w.Header().Set("Content-Type", "application/atom+xml; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=3600")
-	if _, err := w.Write(append([]byte(xml.Header), buf.Bytes()...)); err != nil {
+	// encoding/xml escaped the feed; this is Atom, not HTML.
+	if _, err := w.Write(append([]byte(xml.Header), buf.Bytes()...)); err != nil { // nosemgrep: go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter
 		s.log.Error("feed", "path", r.URL.Path, "err", err)
 	}
 }

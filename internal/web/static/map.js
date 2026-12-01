@@ -14,7 +14,10 @@
     zoom: +el.dataset.zoom,
     minZoom: 9,
     maxZoom: 19,
-    maxBounds: [[34.5, -116.6], [37.6, -113.0]], // Clark County and a margin
+    maxBounds: [
+      [34.5, -116.6],
+      [37.6, -113.0],
+    ], // Clark County and a margin
     scrollWheelZoom: el.dataset.wheel !== 'off',
     zoomAnimation: !still,
     fadeAnimation: !still,
@@ -63,42 +66,58 @@
           icon: icon(mine ? 'pin--here' : 'pin--one', mine ? 18 : 12),
           title: p.address,
           zIndexOffset: mine ? 1000 : 0,
-        }).bindPopup(popup(p), { closeButton: false }).addTo(layer);
+        })
+          .bindPopup(popup(p), { closeButton: false })
+          .addTo(layer);
       } else {
         const size = Math.round(14 + 7 * Math.log10(p.n));
         L.marker([p.lat, p.lon], {
           icon: icon('pin--many', size, p.n > 1 ? count(p.n) : ''),
           title: p.n === 1 ? '1 building, zoom in' : p.n + ' buildings, zoom in',
-        }).on('click', () => map.setView([p.lat, p.lon], Math.min(map.getZoom() + 2, 19))).addTo(layer);
+        })
+          .on('click', () => map.setView([p.lat, p.lon], Math.min(map.getZoom() + 2, 19)))
+          .addTo(layer);
       }
     }
   }
 
   // ponytail: one request per settled view, padded so small pans reuse it;
   // tile-snapped requests would let a CDN cache them if traffic ever needs it.
-  let loaded = null, loadedZoom = -1, inflight = null;
+  let loaded = null,
+    loadedZoom = -1,
+    inflight = null;
   function load() {
     const z = map.getZoom();
     if (z === loadedZoom && loaded && loaded.contains(map.getBounds())) return;
     const b = map.getBounds().pad(0.5);
     if (inflight) inflight.abort();
-    const mine = inflight = new AbortController();
+    const mine = (inflight = new AbortController());
     const q = new URLSearchParams({
-      z, s: b.getSouth().toFixed(5), w: b.getWest().toFixed(5), n: b.getNorth().toFixed(5), e: b.getEast().toFixed(5),
+      z: String(z),
+      s: b.getSouth().toFixed(5),
+      w: b.getWest().toFixed(5),
+      n: b.getNorth().toFixed(5),
+      e: b.getEast().toFixed(5),
     });
     el.classList.add('is-loading');
     fetch('/map.json?' + q, { signal: mine.signal })
-      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
       .then((pins) => {
         draw(pins);
-        loaded = b; loadedZoom = z;
+        loaded = b;
+        loadedZoom = z;
         if (status) status.textContent = '';
       })
       .catch((err) => {
         if (err.name === 'AbortError') return;
         if (status) status.textContent = 'The places did not load. Move the map to try again.';
       })
-      .finally(() => { if (inflight === mine) el.classList.remove('is-loading'); });
+      .finally(() => {
+        if (inflight === mine) el.classList.remove('is-loading');
+      });
   }
   map.on('moveend', load);
   load();

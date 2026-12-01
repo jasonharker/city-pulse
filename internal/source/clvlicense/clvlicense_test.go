@@ -40,7 +40,7 @@ func TestFetchFoldsOwnerRows(t *testing.T) {
 		{"ObjectId": 5, "License__": nil, "Business_Name": "ACORN STAIRLIFTS"},
 	}
 	calls := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		calls++
 		feats := []map[string]any{}
 		if calls == 1 {
@@ -48,7 +48,9 @@ func TestFetchFoldsOwnerRows(t *testing.T) {
 				feats = append(feats, map[string]any{"attributes": a})
 			}
 		}
-		json.NewEncoder(w).Encode(map[string]any{"features": feats})
+		if err := json.NewEncoder(w).Encode(map[string]any{"features": feats}); err != nil {
+			t.Error(err)
+		}
 	}))
 	defer srv.Close()
 	s := &Source{Layer: arcgis.Layer{URL: srv.URL, OIDField: "ObjectId", PageSize: 10, HTTP: srv.Client()}}

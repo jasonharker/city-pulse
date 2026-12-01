@@ -46,7 +46,7 @@ func main() {
 	var err error
 	switch os.Args[1] {
 	case "migrate":
-		err = withStore(ctx, func(st *store.Store) error { return nil })
+		err = withStore(ctx, func(_ *store.Store) error { return nil })
 	case "ingest":
 		err = runIngest(ctx, os.Args[2:], log)
 	case "resolve":
@@ -115,7 +115,9 @@ func runServe(ctx context.Context, args []string, log *slog.Logger) error {
 			<-ctx.Done()
 			shut, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 			defer cancel()
-			srv.Shutdown(shut)
+			if err := srv.Shutdown(shut); err != nil {
+				log.Error("shutdown", "err", err)
+			}
 		}()
 		log.Info("serve", "addr", *addr)
 		if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {

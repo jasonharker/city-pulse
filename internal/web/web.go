@@ -319,11 +319,12 @@ func (s *server) metrics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+	// Prometheus text, not HTML; source names are %q-quoted.
 	gauge := func(name, help string, val func(store.SourceHealth) (float64, bool)) {
-		fmt.Fprintf(w, "# HELP %s %s\n# TYPE %s gauge\n", name, help, name)
+		fmt.Fprintf(w, "# HELP %s %s\n# TYPE %s gauge\n", name, help, name) // nosemgrep: go.lang.security.audit.xss.no-fprintf-to-responsewriter.no-fprintf-to-responsewriter
 		for _, h := range hs {
 			if v, ok := val(h); ok {
-				fmt.Fprintf(w, "%s{source=%q} %g\n", name, h.Source, v)
+				fmt.Fprintf(w, "%s{source=%q} %g\n", name, h.Source, v) // nosemgrep: go.lang.security.audit.xss.no-fprintf-to-responsewriter.no-fprintf-to-responsewriter
 			}
 		}
 	}

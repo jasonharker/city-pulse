@@ -22,7 +22,7 @@ func fakeLayer(t *testing.T, n, size int) (*httptest.Server, *[]string) {
 		}
 		var after int
 		i := strings.LastIndex(where, "> ")
-		json.Unmarshal([]byte(where[i+2:]), &after)
+		_ = json.Unmarshal([]byte(where[i+2:]), &after) // the first page has no "> k": after stays 0
 		var feats []map[string]any
 		for id := max(after+1, 1); id <= n && len(feats) < size; id++ {
 			feats = append(feats, map[string]any{
@@ -30,7 +30,9 @@ func fakeLayer(t *testing.T, n, size int) (*httptest.Server, *[]string) {
 				"geometry":   map[string]any{"x": -115.1, "y": 36.1},
 			})
 		}
-		json.NewEncoder(w).Encode(map[string]any{"features": feats})
+		if err := json.NewEncoder(w).Encode(map[string]any{"features": feats}); err != nil {
+			t.Error(err)
+		}
 	}))
 	t.Cleanup(srv.Close)
 	return srv, &wheres
@@ -65,8 +67,10 @@ func TestEachPagesByKeyset(t *testing.T) {
 }
 
 func TestEachReturnsServiceError(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`{"error":{"code":400,"message":"Invalid URL"}}`))
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if _, err := w.Write([]byte(`{"error":{"code":400,"message":"Invalid URL"}}`)); err != nil {
+			t.Error(err)
+		}
 	}))
 	defer srv.Close()
 	ctx, cancel := context.WithCancel(context.Background())

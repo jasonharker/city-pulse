@@ -145,7 +145,7 @@ func (l Layer) getOnce(ctx context.Context, u string, into *response) error {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		io.Copy(io.Discard, res.Body)
+		_, _ = io.Copy(io.Discard, res.Body) // drain, so the connection is reused
 		return fmt.Errorf("arcgis %s: HTTP %d", l.URL, res.StatusCode)
 	}
 	*into = response{}

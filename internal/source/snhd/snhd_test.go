@@ -36,12 +36,20 @@ func zipServer(t *testing.T) *Source {
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
 	for name, body := range files {
-		w, _ := zw.Create(name)
-		w.Write([]byte(body))
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.Write([]byte(body)); err != nil {
+			t.Fatal(err)
+		}
 	}
 	zw.Close()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write(buf.Bytes())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		// A test server serving the zip, not HTML.
+		if _, err := w.Write(buf.Bytes()); err != nil { // nosemgrep: go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter
+			t.Error(err)
+		}
 	}))
 	t.Cleanup(srv.Close)
 	return &Source{URL: srv.URL, HTTP: srv.Client()}

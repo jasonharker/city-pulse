@@ -64,7 +64,7 @@ func TestParseRejectsUnknownLayer(t *testing.T) {
 func serve(t *testing.T, feats ...map[string]any) arcgis.Layer {
 	t.Helper()
 	calls := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		calls++
 		out := []map[string]any{}
 		if calls == 1 {
@@ -72,7 +72,9 @@ func serve(t *testing.T, feats ...map[string]any) arcgis.Layer {
 				out = append(out, map[string]any{"attributes": a})
 			}
 		}
-		json.NewEncoder(w).Encode(map[string]any{"features": out})
+		if err := json.NewEncoder(w).Encode(map[string]any{"features": out}); err != nil {
+			t.Error(err)
+		}
 	}))
 	t.Cleanup(srv.Close)
 	return arcgis.Layer{URL: srv.URL, OIDField: "OBJECTID", PageSize: 10, HTTP: srv.Client()}

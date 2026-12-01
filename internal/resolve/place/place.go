@@ -16,8 +16,10 @@ import (
 // Exact parses every address and places each parseable one at its address key.
 type Exact struct{}
 
+// Name implements graph.Stage.
 func (Exact) Name() string { return model.RuleExact }
 
+// Apply implements graph.Stage.
 func (Exact) Apply(g *graph.Graph) {
 	for i, o := range g.Obs {
 		a, err := address.Normalize(o.Address)
@@ -33,9 +35,10 @@ func (Exact) Apply(g *graph.Graph) {
 // building, whose units share its key as a prefix.
 type Dir struct{}
 
+// Name implements graph.Stage.
 func (Dir) Name() string { return model.RuleDir }
 
-// It reads the exact placements' IDs, which are parsed addresses:
+// Apply reads the exact placements' IDs, which are parsed addresses:
 // "number|dir|street|unit" (see address.Key).
 func (Dir) Apply(g *graph.Graph) {
 	dirsAt := map[string]map[string]bool{}
@@ -69,8 +72,10 @@ func parts(id string) (num, dir, street, unit string) {
 // its most common published spelling and its records' average point.
 type Collect struct{}
 
+// Name implements graph.Stage.
 func (Collect) Name() string { return "places" }
 
+// Apply implements graph.Stage.
 func (Collect) Apply(g *graph.Graph) {
 	spellings := map[string]map[string]int{}
 	type sum struct {
@@ -113,8 +118,10 @@ const nearMeters = 60
 // nearest place within nearMeters. It must run after Collect.
 type Near struct{}
 
+// Name implements graph.Stage.
 func (Near) Name() string { return model.RuleNear }
 
+// Apply implements graph.Stage.
 func (Near) Apply(g *graph.Graph) {
 	near := newGrid(g.Places)
 	for i, o := range g.Obs {
