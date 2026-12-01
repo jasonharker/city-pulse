@@ -77,7 +77,9 @@ func TestRunOneRefusesToWithdrawOnCollapse(t *testing.T) {
 		t.Fatal("want error when rows collapse")
 	}
 	var withdrawn int
-	db.QueryRow(ctx, "SELECT count(*) FROM observations WHERE withdrawn_at IS NOT NULL").Scan(&withdrawn)
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM observations WHERE withdrawn_at IS NOT NULL").Scan(&withdrawn); err != nil {
+		t.Fatal(err)
+	}
 	if stats.Withdrawn != 0 || withdrawn != 0 {
 		t.Errorf("withdrew %d/%d rows on a collapsed run", stats.Withdrawn, withdrawn)
 	}
@@ -93,9 +95,13 @@ func TestRunContinuesPastFailingSource(t *testing.T) {
 		t.Fatal("want joined error")
 	}
 	var n int
-	db.QueryRow(ctx, "SELECT count(*) FROM observations WHERE source = 'good'").Scan(&n)
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM observations WHERE source = 'good'").Scan(&n); err != nil {
+		t.Fatal(err)
+	}
 	var failed string
-	db.QueryRow(ctx, "SELECT error FROM source_runs WHERE source = 'broken'").Scan(&failed)
+	if err := db.QueryRow(ctx, "SELECT error FROM source_runs WHERE source = 'broken'").Scan(&failed); err != nil {
+		t.Fatal(err)
+	}
 	if n != 1 || failed != "HTTP 503" {
 		t.Errorf("good rows=%d broken error=%q", n, failed)
 	}

@@ -30,11 +30,14 @@ func New(t *testing.T) (*store.Store, *pgx.Conn) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := admin.Exec(ctx, "CREATE SCHEMA "+schema); err != nil {
+	// An identifier can't be a query parameter; schema is "test_" and a timestamp.
+	if _, err := admin.Exec(ctx, "CREATE SCHEMA "+schema); err != nil { // nosemgrep: go.lang.security.audit.sqli.pgx-sqli.pgx-sqli
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		admin.Exec(context.Background(), "DROP SCHEMA "+schema+" CASCADE")
+		if _, err := admin.Exec(context.Background(), "DROP SCHEMA "+schema+" CASCADE"); err != nil { // nosemgrep: go.lang.security.audit.sqli.pgx-sqli.pgx-sqli
+			t.Errorf("drop schema %s: %v", schema, err)
+		}
 		admin.Close(context.Background())
 	})
 	u, err := url.Parse(base)

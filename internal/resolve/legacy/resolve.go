@@ -166,7 +166,7 @@ func buildPlaces(obs []Obs, placeOf []string) []Place {
 // "RAFAELA BOTANICA"); or when one name is a whole-word prefix of the other
 // ("SUBWAY" / "SUBWAY #27601"; SNHD permits each station of one restaurant).
 // Records with no place cluster by business key alone.
-func buildBusinesses(obs []Obs, placeOf []string) (bizOf, bizRule []string, out []Business) {
+func buildBusinesses(obs []Obs, placeOf []string) (bizOf, bizRule []string, out []Business) { //nolint:gocyclo // frozen copy for the golden test, not maintained
 	n := len(obs)
 	bizOf, bizRule = make([]string, n), make([]string, n)
 	uf := newUnionFind(n)

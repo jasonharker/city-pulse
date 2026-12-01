@@ -1,0 +1,5 @@
+# Replaces semgrep's default ignore list, so keep .gitignore's.
+:include .gitignore
+
+# Vendored, minified Leaflet 1.9.4.
+internal/web/static/leaflet.js

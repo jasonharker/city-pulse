@@ -20,8 +20,10 @@ const (
 	archiveURL = org + "/Bldg_Permits/FeatureServer/379"
 )
 
+// Source is the city's two building-permit layers.
 type Source struct{ Current, Archive arcgis.Layer }
 
+// New returns the source, fetching with c.
 func New(c *http.Client) *Source {
 	return &Source{
 		Current: arcgis.Layer{URL: currentURL, OIDField: "ObjectId", PageSize: 1000, HTTP: c},
@@ -30,8 +32,10 @@ func New(c *http.Client) *Source {
 	}
 }
 
+// Name implements source.Source.
 func (*Source) Name() string { return "clvpermit" }
 
+// Fetch implements source.Source.
 func (s *Source) Fetch(ctx context.Context, emit func(source.Record) error) error {
 	seen := make(map[string]bool)
 	err := s.Current.Each(ctx, func(f arcgis.Feature) error {
@@ -66,6 +70,7 @@ func emitLayer(emit func(source.Record) error, id, layer string, fields map[stri
 	return emit(r)
 }
 
+// Parse implements source.Source.
 func (*Source) Parse(r source.Record) (source.Observation, error) {
 	f, err := source.Decode(r)
 	if err != nil {

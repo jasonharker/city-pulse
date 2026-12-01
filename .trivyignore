@@ -1,0 +1,5 @@
+# Every entry names its reason and expires, so it comes back up for review.
+
+# mcp 1.29.0, pinned exactly by semgrep 1.187.0 (tools/lint/requirements.txt). The flaw is in
+# mcp's OAuth client, used only by `semgrep mcp`; tools/lint.sh never runs that.
+CVE-2026-115563 exp:2027-03-01

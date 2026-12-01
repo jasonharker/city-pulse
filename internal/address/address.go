@@ -64,7 +64,7 @@ var (
 )
 
 // Normalize parses s. It is pure and never does I/O.
-func Normalize(s string) (Address, error) {
+func Normalize(s string) (Address, error) { //nolint:gocyclo // one ordered pass over the tokens; each step is a commented address form
 	toks := slices.DeleteFunc(strings.Fields(punct.Replace(paren.ReplaceAllString(strings.ToUpper(s), " "))),
 		func(t string) bool { return t == "NONE" }) // the current permits layer writes empty parts as "None"
 	if len(toks) < 2 {

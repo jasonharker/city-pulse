@@ -18,7 +18,7 @@ Most of the difficulty is in the data, not the infrastructure. Four public datas
 ## Data sources
 
 | Source | Publisher | Records |
-|---|---|---|
+| --- | --- | --- |
 | `snhd` | Southern Nevada Health District: restaurant inspections | ~36k establishments, ~330k inspections |
 | `ccbiz` | Clark County: business licenses | ~90k |
 | `clvlicense` | City of Las Vegas: business licenses | ~150k licenses |
@@ -38,7 +38,7 @@ One Go binary, one Postgres database, three stages:
 2. **Resolve.** A deterministic rebuild over the current version of every record (~1M), in about a minute. Addresses are normalized by a hand-written parser and grouped into places; a missing direction is filled only when it is unambiguous, and a missing unit is never guessed. Businesses within a place are merged with union-find over shared license keys, names equal up to spacing or word order, and whole-word name prefixes. Each stage is a step in an ordered pipeline, and each match records the rule that made it. Results swap in within one transaction, and IDs are derived from content, so URLs survive rebuilds.
 3. **Serve.** Server-rendered `html/template`, a vendored Leaflet map, no JavaScript build step and no CDN. Search works without JavaScript. Strict CSP, `/metrics` for Prometheus and `/healthz`.
 
-```
+```text
 cmd/citypulse/        subcommands: migrate, ingest, resolve, serve, nightly
 internal/source/      Source interface; one package per dataset, shared ArcGIS client
 internal/ingest/      runs sources, batches upserts, records runs and errors

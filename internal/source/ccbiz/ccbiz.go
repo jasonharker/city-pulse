@@ -11,14 +11,18 @@ import (
 
 const layerURL = "https://maps.clarkcountynv.gov/arcgis/rest/services/BusinessLicense/BusinessLicenseData/FeatureServer/1"
 
+// Source is the county business-license layer.
 type Source struct{ Layer arcgis.Layer }
 
+// New returns the source, fetching with c.
 func New(c *http.Client) *Source {
 	return &Source{Layer: arcgis.Layer{URL: layerURL, OIDField: "OBJECTID", PageSize: 5000, HTTP: c}}
 }
 
+// Name implements source.Source.
 func (*Source) Name() string { return "ccbiz" }
 
+// Fetch implements source.Source.
 func (s *Source) Fetch(ctx context.Context, emit func(source.Record) error) error {
 	return s.Layer.Each(ctx, func(f arcgis.Feature) error {
 		fields := f.Fields(s.Layer.OIDField)
@@ -31,6 +35,7 @@ func (s *Source) Fetch(ctx context.Context, emit func(source.Record) error) erro
 	})
 }
 
+// Parse implements source.Source.
 func (*Source) Parse(r source.Record) (source.Observation, error) {
 	f, err := source.Decode(r)
 	if err != nil {

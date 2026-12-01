@@ -102,7 +102,11 @@ func TestSite(t *testing.T) {
 		{"/static/map.js", 200, []string{"/map.json?"}},
 		{"/metrics", 200, []string{`citypulse_source_rows_seen{source="snhd"} 3`, `citypulse_source_last_run_ok{source="snhd"} 1`}},
 	} {
-		res, err := http.Get(srv.URL + c.path)
+		req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, srv.URL+c.path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res, err := http.DefaultClient.Do(req)
 		if err != nil {
 			t.Fatal(err)
 		}

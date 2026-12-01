@@ -34,8 +34,10 @@ func (j *joiner) join(k string, i int) {
 // Records with no place join by key alone.
 type Key struct{}
 
+// Name implements graph.Stage.
 func (Key) Name() string { return model.RuleKey }
 
+// Apply implements graph.Stage.
 func (Key) Apply(g *graph.Graph) {
 	j := newJoiner(g, "") // "" is the default reason: clustering labels it key
 	for i, o := range g.Obs {
@@ -49,8 +51,10 @@ func (Key) Apply(g *graph.Graph) {
 // ("SPORTSBAR" / "SPORTS BAR") or word order ("BOTANICA RAFAELA" / "RAFAELA BOTANICA").
 type Name struct{}
 
+// Name implements graph.Stage.
 func (Name) Name() string { return model.RuleName }
 
+// Apply implements graph.Stage.
 func (Name) Apply(g *graph.Graph) {
 	spacing, words := newJoiner(g, model.RuleName), newJoiner(g, model.RuleName)
 	for i, o := range g.Obs {
@@ -73,8 +77,10 @@ const minPrefix = 5
 // one restaurant).
 type Prefix struct{}
 
+// Name implements graph.Stage.
 func (Prefix) Name() string { return model.RulePrefix }
 
+// Apply implements graph.Stage.
 func (Prefix) Apply(g *graph.Graph) {
 	type named struct {
 		name string

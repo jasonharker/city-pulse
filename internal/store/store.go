@@ -18,6 +18,7 @@ var migrations embed.FS
 // nightly job may all start at once, and only one should migrate.
 const migrateLock = 7203305
 
+// Store is a connection pool to city-pulse's database.
 type Store struct{ pool *pgxpool.Pool }
 
 // Open connects and pings. url is a postgres:// URL.
@@ -33,6 +34,7 @@ func Open(ctx context.Context, url string) (*Store, error) {
 	return &Store{pool: pool}, nil
 }
 
+// Close closes every connection in the pool.
 func (s *Store) Close() { s.pool.Close() }
 
 // Migrate applies every embedded migration not yet recorded, in filename order,

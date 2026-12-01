@@ -19,11 +19,12 @@ var closed = map[string]bool{"closed": true, "inactive": true, "out of business"
 // Businesses is the clustering stage.
 type Businesses struct{}
 
+// Name implements graph.Stage.
 func (Businesses) Name() string { return "cluster" }
 
 // Apply labels a record with the rule of the last edge that merged it into a
 // larger cluster; a record merged only by shared keys, or not at all, is "key".
-func (Businesses) Apply(g *graph.Graph) {
+func (Businesses) Apply(g *graph.Graph) { //nolint:gocyclo // one pass: union the edges, group the members, summarise each group
 	uf := newUnionFind(len(g.Obs))
 	for _, e := range g.Edges {
 		if uf.union(e.A, e.B) && e.Rule != "" {

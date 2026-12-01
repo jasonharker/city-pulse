@@ -1,0 +1,3 @@
+# Vendored, and generated.
+internal/web/static/leaflet.*
+package-lock.json

@@ -16,12 +16,15 @@ const layerURL = "https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/serv
 
 const ownerField = "Owner_and_Owner_Title"
 
+// Source is the city business-license layer.
 type Source struct{ Layer arcgis.Layer }
 
+// New returns the source, fetching with c.
 func New(c *http.Client) *Source {
 	return &Source{Layer: arcgis.Layer{URL: layerURL, OIDField: "ObjectId", PageSize: 1000, HTTP: c}}
 }
 
+// Name implements source.Source.
 func (*Source) Name() string { return "clvlicense" }
 
 // license is one license number's rows folded together.
@@ -80,6 +83,7 @@ func (s *Source) Fetch(ctx context.Context, emit func(source.Record) error) erro
 	return nil
 }
 
+// Parse implements source.Source.
 func (*Source) Parse(r source.Record) (source.Observation, error) {
 	f, err := source.Decode(r)
 	if err != nil {

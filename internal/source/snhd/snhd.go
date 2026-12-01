@@ -35,15 +35,19 @@ var establishmentColumns = []string{
 	"latitude", "longitude", "city_name", "zip_code",
 }
 
+// Source is the SNHD restaurant-inspection archive, one zip of CSVs.
 type Source struct {
 	URL  string
 	HTTP *http.Client
 }
 
+// New returns the source, fetching with c.
 func New(c *http.Client) *Source { return &Source{URL: zipURL, HTTP: c} }
 
+// Name implements source.Source.
 func (*Source) Name() string { return "snhd" }
 
+// Fetch implements source.Source.
 func (s *Source) Fetch(ctx context.Context, emit func(source.Record) error) error {
 	zr, err := s.download(ctx)
 	if err != nil {
@@ -209,6 +213,7 @@ func emitError(emit func(source.Record) error, id string, cause error, line stri
 	return emit(r)
 }
 
+// Parse implements source.Source.
 func (*Source) Parse(r source.Record) (source.Observation, error) {
 	f, err := source.Decode(r)
 	if err != nil {

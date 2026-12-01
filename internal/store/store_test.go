@@ -104,9 +104,13 @@ func TestUnchangedRunWritesNoRows(t *testing.T) {
 	batch := []source.Observation{obs(t, "a", map[string]any{"v": 1})}
 	run(t, st, batch)
 	var before, after int64
-	db.QueryRow(ctx, "SELECT xmin::text::bigint FROM observations").Scan(&before)
+	if err := db.QueryRow(ctx, "SELECT xmin::text::bigint FROM observations").Scan(&before); err != nil {
+		t.Fatal(err)
+	}
 	run(t, st, batch)
-	db.QueryRow(ctx, "SELECT xmin::text::bigint FROM observations").Scan(&after)
+	if err := db.QueryRow(ctx, "SELECT xmin::text::bigint FROM observations").Scan(&after); err != nil {
+		t.Fatal(err)
+	}
 	if before != after {
 		t.Errorf("unchanged row was rewritten (xmin %d -> %d)", before, after)
 	}
@@ -154,7 +158,9 @@ func TestParseErrorsAndLastGoodRun(t *testing.T) {
 		t.Errorf("LastGoodRun = %d %v %v, want 10 (failed run ignored)", seen, ok, err)
 	}
 	var msg string
-	db.QueryRow(ctx, "SELECT error FROM parse_errors").Scan(&msg)
+	if err := db.QueryRow(ctx, "SELECT error FROM parse_errors").Scan(&msg); err != nil {
+		t.Fatal(err)
+	}
 	if msg != "bad row" {
 		t.Errorf("parse error = %q", msg)
 	}

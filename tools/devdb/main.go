@@ -26,13 +26,21 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	if *port > 65535 {
+		log.Fatalf("port %d is out of range", *port)
+	}
+	//nolint:gosec // G115: the port is bounded to 65535 above
 	pg := ep.NewDatabase(ep.DefaultConfig().Version(ep.V16).Port(uint32(*port)).
 		RuntimePath(filepath.Join(abs, "runtime")).DataPath(filepath.Join(abs, "data")).
 		BinariesPath(filepath.Join(abs, "bin")).CachePath(filepath.Join(abs, "cache")))
 	if err := pg.Start(); err != nil {
 		log.Fatal(err)
 	}
-	defer pg.Stop()
+	defer func() {
+		if err := pg.Stop(); err != nil {
+			log.Print(err)
+		}
+	}()
 
 	base := fmt.Sprintf("postgres://postgres:postgres@localhost:%d", *port)
 	if err := createDB(base+"/postgres?sslmode=disable", "citypulse"); err != nil {
@@ -61,6 +69,7 @@ func createDB(url, name string) error {
 	if exists {
 		return nil
 	}
-	_, err = c.Exec(ctx, "CREATE DATABASE "+name)
+	// An identifier can't be a query parameter; name is the constant "citypulse".
+	_, err = c.Exec(ctx, "CREATE DATABASE "+name) // nosemgrep: go.lang.security.audit.sqli.pgx-sqli.pgx-sqli
 	return err
 }
