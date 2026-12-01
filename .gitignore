@@ -1,2 +1,4 @@
 /citypulse
 /.devdb/
+/node_modules/
+/*.sarif

@@ -2,6 +2,9 @@ module github.com/jasonharker/city-pulse
 
 go 1.27.2
 
+// npm installs the lint tools here (package.json), and some ship Go files.
+ignore ./node_modules
+
 require (
 	github.com/jackc/pgx/v5 v5.11.0
 	golang.org/x/text v0.44.0

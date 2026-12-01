@@ -39,6 +39,43 @@ spec:
     - sleep
     args:
     - 99d
+  # Static analysis (tools/lint.sh). Small requests: the jenkins quota is 2 CPU in all.
+  - name: golangci-lint
+    image: golangci/golangci-lint:v2.15.0
+    command:
+    - sleep
+    args:
+    - 99d
+    resources:
+      requests: {cpu: 50m, memory: 128Mi}
+      limits: {cpu: "1", memory: 1Gi}
+  - name: python
+    image: python:3.14.10-slim-trixie
+    command:
+    - sleep
+    args:
+    - 99d
+    resources:
+      requests: {cpu: 50m, memory: 128Mi}
+      limits: {cpu: "1", memory: 2Gi}
+  - name: node
+    image: node:26.13.1-alpine3.24
+    command:
+    - sleep
+    args:
+    - 99d
+    resources:
+      requests: {cpu: 50m, memory: 128Mi}
+      limits: {cpu: "1", memory: 512Mi}
+  - name: gitleaks
+    image: zricethezav/gitleaks:v8.30.1
+    command:
+    - sleep
+    args:
+    - 99d
+    resources:
+      requests: {cpu: 50m, memory: 64Mi}
+      limits: {cpu: 500m, memory: 256Mi}
 """
         }
     }
@@ -51,6 +88,29 @@ spec:
     }
 
     stages {
+        // Every branch. Any finding fails the build; tools/lint.sh runs the same checks locally.
+        stage('Static Analysis') {
+            parallel {
+                stage('Go') {
+                    steps { container('golangci-lint') { sh 'tools/lint.sh go' } }
+                }
+                stage('SQL, YAML, Dockerfile, shell, SAST') {
+                    steps { container('python') { sh 'tools/lint.sh py' } }
+                    post { always { archiveArtifacts artifacts: 'semgrep.sarif', allowEmptyArchive: true } }
+                }
+                stage('JavaScript, Markdown') {
+                    steps { container('node') { sh 'tools/lint.sh js' } }
+                }
+                stage('Secrets') {
+                    steps { container('gitleaks') { sh 'tools/lint.sh secrets' } }
+                }
+                stage('Dependencies, misconfig') {
+                    steps { container('trivy') { sh 'tools/lint.sh deps' } }
+                    post { always { archiveArtifacts artifacts: 'trivy-fs.sarif', allowEmptyArchive: true } }
+                }
+            }
+        }
+
         stage('Test') {
             steps {
                 container('golang') {

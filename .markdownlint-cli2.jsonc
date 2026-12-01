@@ -1,0 +1,9 @@
+{
+  "gitignore": true,
+  "globs": ["**/*.md"],
+  // Dated agent plans and specs: frozen records of past work, not maintained docs.
+  "ignores": ["docs/superpowers/**"],
+  "config": {
+    "MD013": false, // prose is one line per paragraph; editors wrap it
+  },
+}

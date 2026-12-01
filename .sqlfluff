@@ -1,0 +1,21 @@
+[sqlfluff]
+dialect = postgres
+max_line_length = 120
+# RF04: the live schema names columns source, error and date; renaming them is a migration, not a lint fix.
+exclude_rules = RF04
+
+# The migrations align column types, constraints and select aliases into columns.
+[sqlfluff:layout:type:data_type]
+spacing_before = align
+align_within = create_table_statement
+
+[sqlfluff:layout:type:column_constraint_segment]
+spacing_before = align
+align_within = create_table_statement
+
+[sqlfluff:layout:type:alias_expression]
+spacing_before = align
+align_within = select_clause
+
+[sqlfluff:rules:aliasing.table]
+aliasing = implicit
