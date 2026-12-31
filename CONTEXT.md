@@ -33,6 +33,13 @@ _Avoid_: address, site, property
 One named operator at one place over a span of time. The same company at two addresses is two businesses.
 _Avoid_: company, operator
 
+**Succession**:
+The businesses a place has hosted, in order. It looks back over the whole history.
+
+**Turnover**:
+One business leaving a place and a different one applying for a license there within 180 days. The first watch looks for this.
+_Avoid_: succession, for a single handover
+
 ### Watching
 
 **Watch**:
