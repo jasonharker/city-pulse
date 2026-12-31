@@ -47,8 +47,12 @@ _Avoid_: closed, which is the site's label and follows a different test
 Said of a place where no business holds a live license. It describes the licenses, not whether anyone is physically there.
 _Avoid_: empty, closed
 
+**Arrived**:
+Said of a business on the night any of its licenses at a place is first seen, whether pending or already granted. A denied application is not an arrival.
+_Avoid_: applied, opened
+
 **Turnover**:
-A business departing and leaving its place vacant, and a different one applying for a license there within 180 days. A departure from a place that other businesses still share is not a turnover. The first watch looks for this.
+One business departing from a place and a different one arriving there within 180 days of each other, in either order, with the place otherwise vacant. It happens on the night the second of the two is seen. A departure from a place that other businesses still share is not a turnover. The first watch looks for this.
 _Avoid_: succession, for a single handover
 
 ### Watching
