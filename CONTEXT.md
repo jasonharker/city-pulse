@@ -36,8 +36,15 @@ _Avoid_: company, operator
 **Succession**:
 The businesses a place has hosted, in order. It looks back over the whole history.
 
+**Live license**:
+A granted license that has not been withdrawn, reached its end date, or been given a closed or revoked status. A delinquent license is still live; one that never got past pending was never granted.
+
+**Departed**:
+Said of a business that once held a granted license at a place and has no live license there now. Permits and inspections play no part.
+_Avoid_: closed, which is the site's label and follows a different test
+
 **Turnover**:
-One business leaving a place and a different one applying for a license there within 180 days. The first watch looks for this.
+One business departing from a place and a different one applying for a license there within 180 days. The first watch looks for this.
 _Avoid_: succession, for a single handover
 
 ### Watching
