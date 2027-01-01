@@ -7,8 +7,8 @@ CREATE TABLE events (
     address   text    NOT NULL,
     business  text    NOT NULL,
     newcomer  text    NOT NULL,
-    records   text [] NOT NULL, -- source/record_id, the identifying ones first
-    parts     text [] NOT NULL, -- events it rests on
+    records   text[]  NOT NULL, -- source/record_id, the identifying ones first
+    parts     text[]  NOT NULL, -- events it rests on
     happened  date    NOT NULL,
     known     date    NOT NULL,
     retracted date,
