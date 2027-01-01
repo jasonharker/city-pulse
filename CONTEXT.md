@@ -56,7 +56,7 @@ _Avoid_: withdrawn, which is about records
 A granted license that has not been withdrawn, reached its end date, or been given a closed or revoked status. A delinquent license is still live; a City license in collections is not. One that never got past pending was never granted.
 
 **Departed**:
-Said of a business that once held a granted license at a place and has no live license there now. Permits and inspections play no part.
+Said of a business that once held a granted license at a place and has no live license there now. Permits and inspections play no part. A business that had already departed in the initial load has no departure event, because nothing says when it left.
 _Avoid_: closed, which is the site's label and follows a different test
 
 **Vacant**:
@@ -64,11 +64,11 @@ Said of a place where no business holds a live license. It describes the license
 _Avoid_: empty, closed
 
 **Arrived**:
-Said of a business on the night any of its licenses at a place is first seen, whether pending or already granted. A denied application is not an arrival.
+Said of a business on the night any of its licenses at a place is first seen, whether pending or already granted. For a license that was already in its source's initial load, the license's start date is used instead; if it has none, there is no arrival event. A denied application is not an arrival.
 _Avoid_: applied, opened
 
 **Turnover**:
-One business departing from a place and a different one arriving there within 180 days of each other, in either order, with the place otherwise vacant. It happens on the night the second of the two is seen. A departure from a place that other businesses still share is not a turnover.
+One business departing from a place and a different one arriving there within 180 days of each other, in either order, with the place otherwise vacant. It happens on the later of the two dates. A departure from a place that other businesses still share is not a turnover.
 _Avoid_: succession, for a single handover
 
 **Work started**:
