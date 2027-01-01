@@ -45,7 +45,7 @@ func Message(news []engine.Event, history map[engine.Kind]int, on time.Time) str
 	}
 	head := "**city-pulse, " + on.Format("January 2, 2006") + "**\n"
 	if len(history) > 0 {
-		head += "Worked out for the first time: " + tally(history).String() + ".\n"
+		head += "Older history worked out: " + tally(history).String() + ".\n"
 	}
 	news = slices.Clone(news)
 	slices.SortStableFunc(news, func(a, b engine.Event) int { return cmp.Compare(rank(a), rank(b)) })

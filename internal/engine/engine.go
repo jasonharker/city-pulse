@@ -49,7 +49,7 @@ type Record struct {
 type Version struct {
 	Status     string
 	Seen       time.Time
-	Initial    bool // stored by the source's initial load, so Seen says nothing about when it happened
+	Initial    bool // from the source's initial load, or a move between its feeds: Seen says nothing about when it happened
 	Start, End *time.Time
 }
 

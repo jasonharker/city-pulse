@@ -225,6 +225,8 @@ func TestTurnoverWindowAndVacancy(t *testing.T) {
 		{"a neighbour already in collections", []rec{other, status(neighbour, "Collections")}, taco, "2026-12-01", true},
 		{"a denied newcomer", []rec{other}, status(taco, "License Denied-Closed"), "2026-12-01", false},
 		{"the same business again", []rec{other}, rec{id: "cc:4.A", name: "JOE'S BAR LLC", addr: shop, status: "Licensed"}, "2026-12-01", false},
+		{"renamed", []rec{other}, with(taco, func(r *rec) { r.name = "Updated Joe S Bar" }), "2026-12-01", false},
+		{"a name sharing only the city", []rec{other}, with(taco, func(r *rec) { r.name = "Las Vegas Tacos" }), "2026-12-01", true},
 		{"another unit", []rec{other}, with(taco, func(r *rec) { r.addr = shop + " Ste 5" }), "2026-12-01", false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -410,7 +412,8 @@ func TestWorkAndBuildOut(t *testing.T) {
 		{"near an old arrival", []rec{bar}, with(permit, func(r *rec) { r.start = "2019-06-01" }), true},
 		{"before anyone watched", nil, with(permit, func(r *rec) { r.start = "2019-06-01" }), false},
 		{"the building's units are let", []rec{with(bar, func(r *rec) { r.addr = shop + " Ste 5" })}, permit, false},
-		{"nobody there", nil, permit, true},
+		{"never licensed, like an apartment", nil, permit, false},
+		{"once licensed", []rec{status(bar, "Closed")}, permit, true},
 		{"not issued yet", nil, with(permit, func(r *rec) { r.status, r.start = "Accepted", "" }), false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -422,6 +425,23 @@ func TestWorkAndBuildOut(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestWhenWorkFinished(t *testing.T) {
+	permit := rec{id: "permit:1", addr: shop, status: "Closed", start: "2010-03-11", end: "2010-11-01"}
+	undated := with(permit, func(r *rec) { r.end = "" })
+	elsewhere := rec{id: "permit:0", addr: "1 E 1st St", status: "Accepted"}
+	c := newCity(t)
+	c.night("2026-10-15", []rec{elsewhere, permit})
+	// The City's archive dates a permit's completion; its current feed does not.
+	got := c.night("2026-11-01", []rec{elsewhere, undated})
+	check(t, "date dropped", lines(got.Events, engine.WorkFinished), "work finished:  @ 2010-11-01")
+	if got.New != 0 || got.Retracted != 0 {
+		t.Errorf("new, retracted = %d, %d; want nothing to change", got.New, got.Retracted)
+	}
+	// An old closed permit the feed only now includes did not finish tonight.
+	got = c.night("2026-11-02", []rec{elsewhere, undated, with(undated, func(r *rec) { r.id = "permit:2" })})
+	check(t, "feed widened", lines(got.Events, engine.WorkFinished), "work finished:  @ 2010-11-01")
 }
 
 func TestGrades(t *testing.T) {

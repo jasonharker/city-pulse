@@ -37,7 +37,7 @@ func TestMessage(t *testing.T) {
 	}
 	listed := strings.Count(got, "**Turnover**")
 	if listed == 0 || strings.Contains(got, "**Arrived**") || !strings.Contains(got, "300 arrived") ||
-		!strings.Contains(got, "Worked out for the first time: 7 recovered.") {
+		!strings.Contains(got, "Older history worked out: 7 recovered.") {
 		t.Errorf("busy night:\n%s", got)
 	}
 }

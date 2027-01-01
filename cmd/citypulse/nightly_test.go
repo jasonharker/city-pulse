@@ -87,7 +87,7 @@ func TestNightly(t *testing.T) {
 	if err := night(licenses{"1": bar, "2": oak}); err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 1 || !strings.Contains(got[0], "first time: 2 arrived.") || strings.Contains(got[0], "JOE") {
+	if len(got) != 1 || !strings.Contains(got[0], "history worked out: 2 arrived.") || strings.Contains(got[0], "JOE") {
 		t.Fatalf("first night = %q; want only a count", got)
 	}
 

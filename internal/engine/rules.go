@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/jasonharker/city-pulse/internal/resolve/business"
 )
 
 // city is one run in progress: the records, grouped the ways the rules need,
@@ -76,6 +78,12 @@ func (c *city) put(e Event) {
 	}
 	c.byKind[e.Kind][e.PlaceID] = append(c.byKind[e.Kind][e.PlaceID], len(c.events))
 	c.events = append(c.events, e)
+}
+
+// onceLicensed reports whether any business ever held or sought a license at a
+// place or in its units. Homes and apartments mostly never see one.
+func (c *city) onceLicensed(place string) bool {
+	return len(c.atPlace[place])+len(c.inUnits[place]) > 0
 }
 
 // vacantAt reports whether no business but except holds a live license at a
@@ -161,18 +169,21 @@ func (c *city) work() {
 }
 
 // finishedOn is a closed permit's completion date or, without one, the night
-// it was first seen closed.
+// it went from open to closed. The City's current feed leaves the date out even
+// for permits its archive dated, so any version's date will do. A permit first
+// seen already closed, with no date, was finished nobody knows when.
 func finishedOn(r *Record) (time.Time, bool) {
 	closed := func(v Version) bool { return strings.EqualFold(v.Status, "Closed") }
-	last := r.Versions[len(r.Versions)-1]
-	if !closed(last) {
+	if !closed(r.Versions[len(r.Versions)-1]) {
 		return time.Time{}, false
 	}
-	if last.End != nil {
-		return day(*last.End), true
+	for _, v := range slices.Backward(r.Versions) {
+		if v.End != nil {
+			return day(*v.End), true
+		}
 	}
-	first := r.Versions[slices.IndexFunc(r.Versions, closed)]
-	return day(first.Seen), !first.Initial
+	first := slices.IndexFunc(r.Versions, closed)
+	return day(r.Versions[first].Seen), first > 0 && !r.Versions[first].Initial
 }
 
 // grades follows each health permit's letter grades in date order.
@@ -262,8 +273,33 @@ func (c *city) turnovers() {
 // otherwise vacant once both had happened.
 func (c *city) handedOver(l, a int) bool {
 	left, came := c.events[l], c.events[a]
-	return left.businessID != came.businessID &&
+	return left.businessID != came.businessID && !alike(left.Business, came.Business) &&
 		c.vacantAt(left.PlaceID, later(left.Happened, came.Happened), came.businessID)
+}
+
+// alike reports whether two names at one place look like one business renamed
+// or relicensed, which resolve keeps apart: one name contains the other once
+// spaces are gone, or they share two words that are at least half of the shorter.
+func alike(a, b string) bool {
+	x, y := strings.Fields(business.NormName(a)), strings.Fields(business.NormName(b))
+	if len(x) == 0 || len(y) == 0 {
+		return false
+	}
+	short, long := strings.Join(x, ""), strings.Join(y, "")
+	if len(short) > len(long) {
+		short, long = long, short
+	}
+	if len(short) >= 5 && strings.Contains(long, short) {
+		return true
+	}
+	shared := 0
+	for _, w := range x {
+		// Half the valley's businesses are named after it.
+		if len(w) > 2 && w != "las" && w != "vegas" && w != "and" && slices.Contains(y, w) {
+			shared++
+		}
+	}
+	return shared >= 2 && 2*shared >= min(len(x), len(y))
 }
 
 // buildOuts marks work that started at a vacant place, or near an arrival.
@@ -277,7 +313,7 @@ func (c *city) buildOuts() {
 				e.Business = a.Business
 				e.Records = append(e.Records, a.Records[0])
 				e.Parts = append(e.Parts, a.ID)
-			} else if work.Happened.Before(c.watching) || !c.vacantAt(place, work.Happened, "") {
+			} else if work.Happened.Before(c.watching) || !c.onceLicensed(place) || !c.vacantAt(place, work.Happened, "") {
 				continue
 			}
 			e.identify()

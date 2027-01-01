@@ -12,7 +12,9 @@ import (
 
 // EngineInput loads what the engine reads: every stored version of each
 // license, commercial permit and inspection, with the place and business
-// resolve gave the record, and the events known so far.
+// resolve gave the record, and the events known so far. A permit's first version
+// from another of its source's feeds counts as loaded, not seen to change: the
+// City's archive is years behind its current feed.
 func (s *Store) EngineInput(ctx context.Context, tonight time.Time) (engine.Input, error) {
 	in := engine.Input{Tonight: tonight, Loaded: map[string]time.Time{}}
 	rows, err := s.pool.Query(ctx, bootSQL+`, cur AS (
@@ -21,6 +23,7 @@ func (s *Store) EngineInput(ctx context.Context, tonight time.Time) (engine.Inpu
 			LEFT JOIN places p ON p.id = l.place_id LEFT JOIN businesses b ON b.id = l.business_id)
 		SELECT o.source, o.record_id, o.kind, o.business_key, o.status, o.first_seen, o.first_run_id <= boot.id,
 		       o.start_date, o.end_date, o.withdrawn_at,
+		       CASE WHEN o.kind = 'permit' THEN coalesce(o.payload->>'_layer', '') ELSE '' END,
 		       coalesce(cur.place_id, ''), coalesce(cur.address, ''), coalesce(cur.business_id, ''), coalesce(cur.name, '')
 		FROM observations o JOIN boot ON boot.source = o.source
 		JOIN cur ON cur.source = o.source AND cur.record_id = o.record_id
@@ -31,11 +34,13 @@ func (s *Store) EngineInput(ctx context.Context, tonight time.Time) (engine.Inpu
 	}
 	defer rows.Close()
 	same := interner{}
+	var prevLayer string
 	for rows.Next() {
 		var r engine.Record
 		var v engine.Version
+		var layer string
 		if err := rows.Scan(&r.Source, &r.ID, &r.Kind, &r.BusinessKey, &v.Status, &v.Seen, &v.Initial,
-			&v.Start, &v.End, &r.Withdrawn, &r.PlaceID, &r.Address, &r.BusinessID, &r.Business); err != nil {
+			&v.Start, &v.End, &r.Withdrawn, &layer, &r.PlaceID, &r.Address, &r.BusinessID, &r.Business); err != nil {
 			return in, err
 		}
 		v.Status = same.as(v.Status)
@@ -44,6 +49,8 @@ func (s *Store) EngineInput(ctx context.Context, tonight time.Time) (engine.Inpu
 		}
 		if n := len(in.Records); n > 0 && in.Records[n-1].Source == r.Source && in.Records[n-1].ID == r.ID {
 			last := &in.Records[n-1]
+			v.Initial = v.Initial || layer != prevLayer
+			prevLayer = layer
 			last.Versions = append(last.Versions, v)
 			last.Withdrawn = r.Withdrawn // of the newest version: an older one's is stale
 			continue
@@ -51,6 +58,7 @@ func (s *Store) EngineInput(ctx context.Context, tonight time.Time) (engine.Inpu
 		for _, f := range []*string{&r.Source, &r.Kind, &r.BusinessKey, &r.PlaceID, &r.Address, &r.BusinessID, &r.Business} {
 			*f = same.as(*f)
 		}
+		prevLayer = layer
 		r.Versions = []engine.Version{v}
 		in.Records = append(in.Records, r)
 	}
@@ -120,14 +128,17 @@ func (s *Store) ReplaceEvents(ctx context.Context, events []engine.Event, tonigh
 }
 
 // Unreported returns the events the owner has not been told of, newest first,
-// and counts of those that were history when their kind was first worked out.
+// and counts of those that are history: known the night their kind was first
+// worked out, or long past when they became known, as when a source widens its feed.
 func (s *Store) Unreported(ctx context.Context) (news []engine.Event, history map[engine.Kind]int, err error) {
-	const isHistory = `(retracted IS NULL AND known = (SELECT since FROM event_kinds k WHERE k.kind = events.kind))`
-	news, err = s.engineEvents(ctx, "WHERE NOT reported AND NOT "+isHistory+" ORDER BY happened DESC, id")
+	const isHistory = `(retracted IS NULL AND (known - happened > $1
+		OR known = (SELECT since FROM event_kinds k WHERE k.kind = events.kind)))`
+	window := int(engine.Window.Hours() / 24)
+	news, err = s.engineEvents(ctx, "WHERE NOT reported AND NOT "+isHistory+" ORDER BY happened DESC, id", window)
 	if err != nil {
 		return nil, nil, err
 	}
-	rows, err := s.pool.Query(ctx, "SELECT kind, count(*) FROM events WHERE NOT reported AND "+isHistory+" GROUP BY kind")
+	rows, err := s.pool.Query(ctx, "SELECT kind, count(*) FROM events WHERE NOT reported AND "+isHistory+" GROUP BY kind", window)
 	if err != nil {
 		return nil, nil, err
 	}
