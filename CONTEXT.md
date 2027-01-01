@@ -1,6 +1,6 @@
 # city-pulse
 
-A history of Las Vegas places, merged from public agency records, and an engine that watches that history for its owner.
+A history of Las Vegas places, merged from public agency records, and an engine that works out from those records what happened at each place.
 
 ## Language
 
@@ -36,6 +36,15 @@ _Avoid_: company, operator
 **Succession**:
 The businesses a place has hosted, in order. It looks back over the whole history.
 
+### What happened
+
+**Engine**:
+The part of city-pulse that turns records into events, for every place and business, and keeps them up to date every night. Alerts and the public site are users of the engine, not parts of it.
+
+**Event**:
+Something the engine has worked out happened at a place or to a business. It rests on one or more records, or on other events, and can always name them.
+_Avoid_: change, which is about a single record and carries no interpretation
+
 **Live license**:
 A granted license that has not been withdrawn, reached its end date, or been given a closed or revoked status. A delinquent license is still live; one that never got past pending was never granted.
 
@@ -52,15 +61,15 @@ Said of a business on the night any of its licenses at a place is first seen, wh
 _Avoid_: applied, opened
 
 **Turnover**:
-One business departing from a place and a different one arriving there within 180 days of each other, in either order, with the place otherwise vacant. It happens on the night the second of the two is seen. A departure from a place that other businesses still share is not a turnover. The first watch looks for this.
+One business departing from a place and a different one arriving there within 180 days of each other, in either order, with the place otherwise vacant. It happens on the night the second of the two is seen. A departure from a place that other businesses still share is not a turnover.
 _Avoid_: succession, for a single handover
 
 ### Watching
 
 **Watch**:
-A standing description of something the owner wants to know about when it happens in the history.
+A standing request by the owner to be told when a certain kind of event happens.
 _Avoid_: rule (already means why a record was linked to its place or business), subscription
 
 **Alert**:
-A message sent to the owner on Discord because a watch was met.
+A message sent to the owner on Discord because an event met a watch.
 _Avoid_: notification; "alert" alone for `CityPulseSourceStale`, which is monitoring of city-pulse itself

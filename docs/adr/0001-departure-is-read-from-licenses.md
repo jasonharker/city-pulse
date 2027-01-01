@@ -5,4 +5,4 @@ The site marks a business closed only when every one of its records has a closed
 ## Consequences
 
 - A business known only from inspections or permits never departs, so the engine misses that turnover. Accepted for v1.
-- A license that reappears cancels the departure. No waiting period is needed, because a departure alone never raises an alert.
+- A license that reappears cancels the departure, so a departure can turn out to be wrong after the fact.
