@@ -39,7 +39,7 @@ The businesses a place has hosted, in order. It looks back over the whole histor
 ### What happened
 
 **Engine**:
-The part of city-pulse that turns records into events, for every place and business, and keeps them up to date every night. Alerts and the public site are users of the engine, not parts of it.
+The part of city-pulse that turns records into events, for every place and business, and keeps them up to date every night. The nightly report is a user of the engine, not part of it. The public site does not show events.
 
 **Event**:
 Something the engine has worked out happened at a place or to a business. It rests on one or more records, or on other events, and can always name them.
@@ -89,12 +89,12 @@ _Avoid_: failed
 **Recovered**:
 A downgraded business getting an A grade again.
 
-### Watching
+### Telling the owner
 
-**Watch**:
-A standing request by the owner to be told when a certain kind of event happens.
-_Avoid_: rule (already means why a record was linked to its place or business), subscription
+**Nightly report**:
+The one Discord message a night listing the events that became known and the events that were retracted. Nothing is sent on a night with neither.
+_Avoid_: alert, which is monitoring of city-pulse itself (`CityPulseSourceStale`)
 
-**Alert**:
-A message sent to the owner on Discord because an event met a watch.
-_Avoid_: notification; "alert" alone for `CityPulseSourceStale`, which is monitoring of city-pulse itself
+**Story**:
+Every event at one place, in the order they happened, printed on request for the owner.
+_Avoid_: timeline, which on the public site lists records
