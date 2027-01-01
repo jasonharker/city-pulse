@@ -45,6 +45,13 @@ The part of city-pulse that turns records into events, for every place and busin
 Something the engine has worked out happened at a place or to a business. It rests on one or more records, or on other events, and can always name them.
 _Avoid_: change, which is about a single record and carries no interpretation
 
+**Happened / known**:
+The two dates of an event: when it happened, and the night the engine first worked it out. An arrival in 2019 can become known in 2026.
+
+**Retracted**:
+Said of an event the engine had worked out before and no longer does, because the records or the matching changed.
+_Avoid_: withdrawn, which is about records
+
 **Live license**:
 A granted license that has not been withdrawn, reached its end date, or been given a closed or revoked status. A delinquent license is still live; one that never got past pending was never granted.
 
