@@ -64,6 +64,24 @@ _Avoid_: applied, opened
 One business departing from a place and a different one arriving there within 180 days of each other, in either order, with the place otherwise vacant. It happens on the night the second of the two is seen. A departure from a place that other businesses still share is not a turnover.
 _Avoid_: succession, for a single handover
 
+**Work started**:
+A commercial building permit being issued at a place. Residential permits are not events.
+_Avoid_: remodel, construction
+
+**Work finished**:
+A commercial building permit being closed at a place. An expired or cancelled permit is not finished work.
+
+**Build-out**:
+Work starting at a place that is vacant, or within 180 days of an arrival there.
+_Avoid_: remodel, which could also be an existing business improving its own space
+
+**Downgraded**:
+A business being given a B or C grade by a health inspection.
+_Avoid_: failed
+
+**Recovered**:
+A downgraded business getting an A grade again.
+
 ### Watching
 
 **Watch**:
