@@ -60,7 +60,7 @@ Said of a business that once held a granted license at a place and has no live l
 _Avoid_: closed, which is the site's label and follows a different test
 
 **Vacant**:
-Said of a place where no business holds a live license. It describes the licenses, not whether anyone is physically there.
+Said of a place where no business holds a live license. A building recorded without a unit number is vacant only if none of its units has a live license either. Vacancy describes the licenses, not whether anyone is physically there.
 _Avoid_: empty, closed
 
 **Arrived**:
@@ -87,7 +87,7 @@ A business being given a B or C grade by a health inspection.
 _Avoid_: failed
 
 **Recovered**:
-A downgraded business getting an A grade again.
+A downgraded business getting an A grade again on the same health permit. A restaurant can hold several, and an A for the bar does not undo a B for the kitchen.
 
 ### Telling the owner
 
