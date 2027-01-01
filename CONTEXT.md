@@ -53,7 +53,7 @@ Said of an event the engine had worked out before and no longer does, because th
 _Avoid_: withdrawn, which is about records
 
 **Live license**:
-A granted license that has not been withdrawn, reached its end date, or been given a closed or revoked status. A delinquent license is still live; one that never got past pending was never granted.
+A granted license that has not been withdrawn, reached its end date, or been given a closed or revoked status. A delinquent license is still live; a City license in collections is not. One that never got past pending was never granted.
 
 **Departed**:
 Said of a business that once held a granted license at a place and has no live license there now. Permits and inspections play no part.
