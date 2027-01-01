@@ -82,13 +82,8 @@ const (
 func (s *Store) Search(ctx context.Context, q string) ([]Hit, error) {
 	var hits []Hit
 	if a, err := address.Normalize(q); err == nil {
-		dir := a.Dir
-		if dir == "" {
-			dir = "%"
-		}
-		pattern := likeEscape(a.Number) + "|" + dir + "|" + likeEscape(a.Street) + "|" + likeEscape(a.Unit) + "%"
 		rows, err := s.pool.Query(ctx, `SELECT 'place', id, address, '', NULL::date, NULL::date FROM places
-			WHERE id LIKE $1 ORDER BY id LIMIT $2`, pattern, maxHits)
+			WHERE id LIKE $1 ORDER BY id LIMIT $2`, placePattern(a), maxHits)
 		if err != nil {
 			return nil, err
 		}
@@ -106,6 +101,15 @@ func (s *Store) Search(ctx context.Context, q string) ([]Hit, error) {
 	}
 	names, err := collectHits(rows)
 	return append(hits, names...), err
+}
+
+// placePattern matches the IDs of every unit at an address, in any direction it omits.
+func placePattern(a address.Address) string {
+	dir := a.Dir
+	if dir == "" {
+		dir = "%"
+	}
+	return likeEscape(a.Number) + "|" + dir + "|" + likeEscape(a.Street) + "|" + likeEscape(a.Unit) + "%"
 }
 
 func collectHits(rows pgx.Rows) ([]Hit, error) {
